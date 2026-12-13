@@ -29,6 +29,4 @@ function applyRemediation(item){
 }
 async function saveSchema(){try{await vault.put('schemas',{id:schema.id,name:schema.name,data:JSON.parse(JSON.stringify(schema))});lastSaved.value=new Date().toLocaleTimeString();notice.value='Schema saved to this device.';}catch(e){notice.value='Local save unavailable: '+e.message;}}
 async function exportSchema(){const payload=JSON.stringify(schema,null,2);const blob=new Blob([payload],{type:'application/json'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='flow-schema.json';a.click();URL.revokeObjectURL(url);}
-returnStore();
-function returnStore(){}
-export function useSchemaStore(){return {schema,activeTab,theme,previewMode,role,queryHistory,lastSaved,notice,anomalies,updateTablePos,applyRemediation,saveSchema,exportSchema,sqlEngine};}
+export function useSchemaStore(){return {schema,activeTab,theme,previewMode,role,queryHistory,lastSaved,notice,get anomalies(){return anomalies.value;},updateTablePos,applyRemediation,saveSchema,exportSchema,sqlEngine};}
