@@ -1,0 +1,7 @@
+{
+  "appId": "com.flowschema.app",
+  "appName": "FLOW-SCHEMA",
+  "webDir": "dist",
+  "bundledWebRuntime": false,
+  "server": { "androidScheme": "https" }
+}
