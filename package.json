@@ -7,7 +7,8 @@
     "dev": "vite --host 0.0.0.0",
     "build": "node verify-no-ts.js && vite build",
     "preview": "vite preview --host 0.0.0.0",
-    "test:parity": "cd backend && go test ./... && cargo test --manifest-path Cargo.toml"
+    "test:parity": "cd backend && go test ./... && cargo test --manifest-path Cargo.toml",
+    "test": "node --test"
   },
   "dependencies": {
     "@capacitor/android": "^6.2.1",
