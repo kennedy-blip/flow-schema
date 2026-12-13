@@ -1,0 +1,24 @@
+[
+  {
+    "name": "indexed matching foreign key",
+    "schema": {
+      "tables": [
+        {"name":"accounts","columns":[{"name":"id","col_type":"BIGINT","is_pk":true,"is_nullable":false,"has_index":true}]},
+        {"name":"events","columns":[{"name":"id","col_type":"BIGINT","is_pk":true,"is_nullable":false,"has_index":true},{"name":"account_id","col_type":"BIGINT","is_pk":false,"is_nullable":false,"has_index":true}]}
+      ],
+      "foreign_keys": [{"fk_name":"fk_events_account","source_table":"events","source_column":"account_id","target_table":"accounts","target_column":"id","on_delete":"RESTRICT"}]
+    },
+    "expected_rules": []
+  },
+  {
+    "name": "missing foreign key index",
+    "schema": {
+      "tables": [
+        {"name":"accounts","columns":[{"name":"id","col_type":"BIGINT","is_pk":true,"is_nullable":false,"has_index":true}]},
+        {"name":"events","columns":[{"name":"id","col_type":"BIGINT","is_pk":true,"is_nullable":false,"has_index":true},{"name":"account_id","col_type":"BIGINT","is_pk":false,"is_nullable":false,"has_index":false}]}
+      ],
+      "foreign_keys": [{"fk_name":"fk_events_account","source_table":"events","source_column":"account_id","target_table":"accounts","target_column":"id","on_delete":"RESTRICT"}]
+    },
+    "expected_rules": ["RULE_UNINDEXED_FK"]
+  }
+]
