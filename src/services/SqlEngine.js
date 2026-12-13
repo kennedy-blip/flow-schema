@@ -21,7 +21,8 @@ export class SqlEngine {
     const [, projection, name, where, order, direction] = match;
     const table = this.getTable(name);
     let rows = table.rows.filter(row => !where || this.matches(row, where));
-    if (order) rows = [...rows].sort((a,b) => a[order] < b[order] ? -1 : a[order] > b[order] ? 1 : 0).reverseIf(direction);
+    if (order) rows = [...rows].sort((a,b) => a[order] < b[order] ? -1 : a[order] > b[order] ? 1 : 0);
+    if (order && direction?.toUpperCase() === 'DESC') rows.reverse();
     const columns = projection.trim() === '*' ? table.columns : projection.split(',').map(c => c.trim().split(/\s+AS\s+/i)[0].split('.').pop());
     return { columns, rows: rows.map(row => Object.fromEntries(columns.map(col => [col, row[col] ?? null]))) };
   }
