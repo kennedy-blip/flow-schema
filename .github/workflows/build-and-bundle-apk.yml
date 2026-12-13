@@ -1,0 +1,74 @@
+name: Build and bundle FLOW-SCHEMA
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    name: Verify source and analyzer parity
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.22'
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Enforce zero TypeScript
+        run: node verify-no-ts.js
+      - name: Test Go analyzer
+        working-directory: backend
+        run: go test ./...
+      - name: Test Rust analyzer
+        run: cargo test --manifest-path backend/Cargo.toml
+      - name: Install frontend dependencies
+        run: npm install --no-audit --no-fund
+      - name: Build web application
+        run: npm run build
+
+  android:
+    name: Build Android release APK
+    needs: verify
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Install dependencies and build web bundle
+        run: |
+          npm install --no-audit --no-fund
+          npm run build
+      - name: Generate Capacitor Android project
+        run: npx cap add android
+      - name: Install native bridge
+        run: |
+          mkdir -p android/app/src/main/java/com/flowschema/app
+          cp native/android/java/com/flowschema/app/*.java android/app/src/main/java/com/flowschema/app/
+      - name: Sync Capacitor assets
+        run: npx cap sync android
+      - name: Assemble release APK
+        working-directory: android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleRelease --no-daemon
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: flow-schema-android-release
+          path: android/app/build/outputs/apk/release/app-release-unsigned.apk
+          if-no-files-found: error
+          retention-days: 30
